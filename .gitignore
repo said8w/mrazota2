@@ -1,7 +1,0 @@
-node_modules/
-android/
-.gradle/
-.idea/
-local.properties
-*.keystore
-*.jks
