@@ -1,10 +1,9 @@
 # Hardcore Мразота (v2)
 
-Тестовая версия 2 для проверки изменений без затрагивания первой версии и её данных.
+Обновлённая версия программы (`v2`), упакованная для сборки Android APK через **Capacitor** и **GitHub Actions**.
 
-## Как залить и запустить на GitHub Pages
-
+## Как собрать APK на GitHub
 1. Создай новый репозиторий на GitHub (например, `hardcore-mrazota-v2`).
-2. Распакуй ZIP-архив и залей все файлы в корень ветки `main`.
-3. В репозитории перейди в **Settings → Pages** и в разделе **Build and deployment → Source** выбери **GitHub Actions**.
-4. После пуша в `main` workflow автоматически задеплоит страницу, и приложение откроется по ссылке GitHub Pages.
+2. Залей туда содержимое этого архива (в корень репозитория должны попасть папки `www/`, `.github/` и файлы `package.json`, `capacitor.config.json`).
+3. Перейди во вкладку **Actions** — workflow **Build Hardcore Мразота APK** запустится автоматически (или нажми **Run workflow**).
+4. После завершения сборки скачай `app-debug.apk` из раздела **Artifacts** (`Hardcore-Mrazota-v2-debug-apk`).

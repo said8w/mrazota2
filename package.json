@@ -1,0 +1,15 @@
+{
+  "name": "hardcore-mrazota-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Hardcore Мразота v2 — Android APK build via Capacitor + GitHub Actions",
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
