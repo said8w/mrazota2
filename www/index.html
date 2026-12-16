@@ -327,6 +327,27 @@ html.baki .sil .bd{fill:#3a3a3a}
 .stats button.stt.over{box-shadow:inset 0 0 0 2px #f0a53a}.stt.over .stb{background:#f0a53a}.stt.over .bar i{background:#f0a53a!important}
 </style>
 <div id="root"><main id="app"></main></div>
+<style>
+html,body{overscroll-behavior:none}
+html:not(.baki):not(.carbon):not(.clean) nav.top-nav{position:static!important}
+html.baki body,html.carbon body,html.clean body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+html.baki main,html.carbon main,html.clean main{padding-bottom:4px!important}
+.fgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#root .fgrid button{min-height:74px;padding:4px 1px;font-size:11px;line-height:1.3;border-radius:12px}
+#root .fgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:112px}
+#root .fgrid button.fadd{background:transparent!important;border:1.5px dashed var(--mut)!important;box-shadow:none!important;opacity:.55}
+.fadd i{font:400 26px/1 sans-serif;color:var(--acc)}
+#root .fgrid button.ffull{background:linear-gradient(160deg,var(--field),var(--card))!important;border:1px solid var(--acc)!important}
+.fring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;position:relative;margin-bottom:3px}
+.fring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.fring b{position:relative;font-size:13px;color:var(--ink)}
+.fm{font-size:11px;font-weight:800;display:flex;align-items:center;gap:3px}
+.fm::before{content:'';width:6px;height:6px;border-radius:50%;background:#4cc9f0}
+.fm.j::before{background:#ffb703}.fm.c::before{background:#ef476f}
+.fx{font:700 22px/1 sans-serif;color:#ef476f}.fsum{color:var(--acc)}
+#root.exfull nav.top-nav{display:none!important}
+#root.exfull .card>button[data-a=open] span:last-child{display:none}
+</style>
 <script>
 const SEED=[];
 const KEY='irontoon2',OLD={"selectedDate":"","phase":"Сушка","baseMacros":{"curd":{"kcal":78,"prot":18.8,"fat":0.6,"carb":2},"oats":{"kcal":365,"prot":12.5,"fat":6.2,"carb":61}},"dishes":[],"days":{},"workouts":{}};
@@ -928,7 +949,7 @@ function vGymLog(){
  const sum=sessionSummary(date);
  const meta=dayMeta(date);
  const allExChoices=[...new Set(Object.values(S.prog).flat().concat(Object.values(S.gym).flatMap(Object.keys)))];
- return timerCard()+list.map((n,i)=>{if(S.circ&&S.circ[n])return circCard(n);
+ const full=list.includes(open_);const cards=list.map((n,i)=>{if(full&&n!==open_)return'';if(S.circ&&S.circ[n])return circCard(n);
   const pairObj=S.dsPairs&&S.dsPairs[n];
   if(pairObj){
    const eA=pairObj.a, eB=pairObj.b;
@@ -1003,7 +1024,9 @@ function vGymLog(){
     ${btn('delex',ask=='ex'?'Точно убрать из программы?':'Убрать упражнение из списка',n)}
    </div>
   </div>`;
- }).join('')
+ }).join('');
+  if(full)return timerCard()+cards+btn('open','← Назад к упражнениям','','main');
+  return timerCard()+cards
   +`<div class="card" style="gap:10px">
   <div class="seg">
    ${btn('addmode','Обычное','single',addMode=='single'?'on':'')}
@@ -1323,7 +1346,8 @@ function vGymExport(){
 S.restDef=S.restDef||rest;
 const restFor=()=>S.restDef||120;
 // фактический отдых: время от прошлой записи этого упражнения (хранится 6-м элементом подхода)
-function restGap(k){const now=Date.now(),l=S.lastSet;S.lastSet={k,d:date,t:now};if(!l||l.k!==k||l.d!==date||date!==iso(new Date()))return 0;const g=Math.round((now-l.t)/1000);return g>=5&&g<=1200?g:0}
+// отдых перед подходом = то, что выставлено в таймере (у первого подхода отдыха нет)
+function restGap(k){return((S.gym[date]||{})[k]||[]).length?rest:0}
 const restTxt=x=>x?' · отдых '+(x<60?x+' с':Math.floor(x/60)+':'+String(x%60).padStart(2,'0')):'';
 let accSel='';
 const side=()=>{if(!S.side)S.side={tpl:[{id:'neck',name:'Шея',items:['Блины на лоб','Блины на затылок','Блины на боковые стороны'],rounds:3},{id:'arm',name:'Предплечья',items:[],rounds:3},{id:'delt',name:'Средние дельты',items:[],rounds:3}],log:{}};return S.side};
@@ -1866,14 +1890,14 @@ function goalClick(a,v,was){
 function designCard(){
  return`<div class="card"><h2>Дизайн</h2><div class="compact-grid4">${Object.entries(SKIN_NAME).map(([k,l])=>btn('skin_set',l,k,skin===k?'on':'')).join('')}</div></div>`}
 function designClick(a,v){
- if(a=='skin_set'&&SKIN_NAME[v]){skin=v;try{localStorage.setItem('irontoon_design',skin=='iron'?'new':skin)}catch(e){}applySkin()}
+ if(a=='skin_set'&&SKIN_NAME[v]){S.th=0;save();skin=v;try{localStorage.setItem('irontoon_design',skin=='iron'?'new':skin)}catch(e){}applySkin()}
  if(a=='mdot'){measSel=v;setTimeout(()=>{const q=document.getElementById('mq');if(q){q.focus();q.select&&q.select()}},60)}
 }
 function vFood(){return vFoodBase()}
 function vFoodBase(){
 const f=S.food[date]||blank(),t=totals(f);const bar=(l,v,g,c)=>`<div><div class="row between"><b>${l}</b><b>${Math.round(v)} из ${g}</b></div><div class="bar ${c}"><i style="width:${Math.min(100,v/g*100)}%"></i></div></div>`;
  return`${remindCards()}${date==iso(new Date())?'':`<div class="card yellow"><div class="row between"><b>Не сегодня: ${dm(date)}</b>${btn('gotoday','Вернуться на сегодня','','main')}</div></div><div class="card blue"><div class="row between">${face(t[1]>=200?'happy':t[0]?'ok':'sleep')}<div style="flex:1;display:grid;gap:8px">${bar('Белок, г',t[1],goals().p,'')}${bar('Ккал',t[0],goals().k,'k')}</div></div><div>Жиры ${t[2]} г · Углеводы ${t[3]} г</div></div>`}`+f.sh.map(mealCard).join('')
- +`<div class="card"><h2>Ещё ел</h2>${f.ex.length?f.ex.map((e,i)=>`<div class="row between item"><span>${$(e.n)}<br><span class="mut">${Math.round(e.m[0])} ккал, белок ${r1(e.m[1])} г</span></span>${btn('delfood',ask=='f'+i?'убрать?':'✕',i)}</div>`).join(''):'<div class="mut">Пока ничего кроме коктейлей.</div>'}${addBox()}</div>${chartCard()}<div class="card">${dayBar()}</div><div class="mut">На 100 г: творог ${BM().curd.kcal} ккал и ${BM().curd.prot} белка, овсянка ${BM().oats.kcal} ккал и ${BM().oats.prot} белка.</div>`}
+ +`<div class="card"><div class="row between"><h2>Ещё ел</h2>${f.ex.length?`<b class="fsum">${Math.round(f.ex.reduce((x,e)=>x+e.m[0],0))} ккал</b>`:''}</div><div class="fgrid">${Array.from({length:Math.max(10,f.ex.length+1)},(_,i)=>{const e=f.ex[i];if(!e)return btn('panel','<i>+</i>','pick','fadd');const[p,j,c]=[1,2,3].map(k=>Math.round(e.m[k]||0)),t=p*4+j*9+c*4||1,x=p*400/t,y=x+j*900/t;return btn('delfood',ask=='f'+i?'<i class="fx">✕</i>убрать?':`<span class="fring" style="background:conic-gradient(#4cc9f0 0 ${x}%,#ffb703 0 ${y}%,#ef476f 0)"><b>${Math.round(e.m[0])}</b></span><span class="fm p">Б ${p}</span><span class="fm j">Ж ${j}</span><span class="fm c">У ${c}</span>`,i,'ffull')}).join('')}</div>${panel?addBox():''}</div>${chartCard()}<div class="card">${dayBar()}</div>`}
 function weekKeyOf(d){
  const dt=new Date(d+'T12:00');
  const dayW=(dt.getDay()+6)%7;
@@ -1905,7 +1929,7 @@ function computeWeeklyAverages(rows){
 function vBody(){return vBodyBase()+aiMini('body')}
 // Анализы: фото -> ИИ достаёт показатели -> записи по датам, лабораториям и периодам
 const LPH=['Натурал','На курсе','ПКТ','Другое'],labs=()=>S.labs||(S.labs=[]);
-let labPhase='Натурал',labFilter='',labTrend='',labNote='',labBusy=false;
+let labPhase='Натурал',labFilter='',labTrend='',labNote='',labBusy=false,labPending=[],labOpen='';
 const labNum=v=>parseFloat(String(v).replace(',','.')),labDate=d=>{d=String(d||'');let m=d.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=d.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
 const labFlag=it=>{const v=labNum(it.v);if(isNaN(v))return'';return it.lo!=null&&v<it.lo?'↓':it.hi!=null&&v>it.hi?'↑':''};
 function labsText(){return'\nАнализы (дата · период · показатели):\n'+labs().slice().sort((a,b)=>a.d<b.d?-1:1).map(e=>`${e.d} · ${e.ph}${e.note?' ('+e.note+')':''} · ${e.lab||''}: `+e.items.map(i=>`${i.n} ${i.v} ${i.u||''}${labFlag(i)}`).join('; ')).join('\n')}
@@ -1913,16 +1937,16 @@ function imgB64(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(
 const labPrompt='Это фото или скриншот лабораторного анализа. Перепиши показатели точно как напечатано, ничего не угадывай и не исправляй. Ответь только JSON: {"date":"YYYY-MM-DD или null (дата взятия крови)","lab":"название лаборатории или null","items":[{"name":"","value":"","unit":"","ref_low":число или null,"ref_high":число или null}]}. ФИО и личные данные не возвращай. Нечитаемое пропускай.';
 async function labScan(files){
  const id=['gemini','openai','anthropic'].find(k=>aiKeys[k]);if(!id){labNote='Сначала добавь API-ключ: Ещё → ИИ';return}
- labBusy=true;let n=0;
+ labBusy=true;let n=0,failed=[],errs=[];
  for(const f of files){labNote=`Читаю ${++n} из ${files.length}…`;labDraw();
   try{const t=await aiCall(id,labPrompt,await imgB64(f,2000)),j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),d=labDate(j.date)||iso(new Date()),lab=(j.lab||'').trim();
    const items=(j.items||[]).filter(x=>x&&x.name&&x.value!=null).map(x=>({n:String(x.name).trim(),v:String(x.value).trim(),u:x.unit||'',lo:x.ref_low==null?null:+x.ref_low,hi:x.ref_high==null?null:+x.ref_high}));
    if(!items.length)throw Error('показатели не найдены');
    let e=labs().find(q=>q.d==d&&(q.lab||'').toLowerCase()==lab.toLowerCase()&&q.ph==labPhase);
    if(!e){e={id:'l'+Date.now()+n,d,lab,ph:labPhase,note:'',items:[],noDate:!labDate(j.date)};labs().push(e)}
-   items.forEach(x=>{if(!e.items.some(q=>q.n.toLowerCase()==x.n.toLowerCase()))e.items.push(x)});save();labNote=''}
-  catch(err){labNote='Не получилось ('+f.name+'): '+err.message}}
- labBusy=false;labDraw()}
+   items.forEach(x=>{if(!e.items.some(q=>q.n.toLowerCase()==x.n.toLowerCase()))e.items.push(x)});save();labOpen=e.id;labFilter=''}
+  catch(err){const m=err.message;failed.push(f);errs.push(/quota/i.test(m)?'Кончился дневной лимит бесплатного Gemini. Повтори завтра или добавь другой ключ.':/high demand|overload/i.test(m)?'Нейросеть перегружена. Жми ещё раз через пару минут.':'Не получилось: '+m)}}
+ labBusy=false;labPending=failed;labNote=errs.length?errs[0]:'Готово ✓ результат ниже, в истории';labDraw()}
 const labDraw=()=>{const a=document.activeElement;if(tab=='body'&&bodySub=='labs'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()};
 function labsCard(){
  const all=labs(),shown=all.filter(e=>!labFilter||e.ph==labFilter).sort((a,b)=>a.d<b.d?1:-1);
@@ -1930,19 +1954,19 @@ function labsCard(){
  const trend=labTrend?`<div class="card"><b>${$(labTrend)}</b>${all.flatMap(e=>e.items.filter(i=>i.n.toLowerCase()==labTrend.toLowerCase()).map(i=>({e,i}))).sort((a,b)=>a.e.d<b.e.d?-1:1).map(({e,i})=>`<div class="row between"><span>${dmy(e.d)} · ${$(e.ph)}</span><b>${$(i.v)} ${$(i.u)} ${labFlag(i)}</b></div>`).join('')}${btn('labtr','Закрыть','')}</div>`:'';
  return`<div class="card"><button type="button" data-a="bodysub" data-v="labs" class="on"><div class="row between"><h2>Анализы</h2><span>Свернуть ▲</span></div></button>
  <span class="mut">Период для новых фото:</span><div class="row" style="flex-wrap:wrap">${LPH.map(p=>btn('labph',p,p,'pill '+(p==labPhase?'on':''))).join('')}</div>
- <label class="mut">${labBusy?'Идёт чтение…':'Добавить фото или скриншоты анализов'}<input type="file" id="labfile" accept="image/*" multiple ${labBusy?'disabled':''}></label>
+ <label class="mut">${labBusy?'Идёт чтение…':'Добавить фото или скриншоты анализов'}<input type="file" id="labfile" accept="image/*" multiple ${labBusy?'disabled':''}></label>${labPending.length&&!labBusy?btn('labgo','Отсканировать ('+labPending.length+' фото)','','main'):''}
  ${labNote?`<div role="status">${$(labNote)}</div>`:''}<div class="mut">Снимки уходят выбранной нейросети. ИИ мог ошибиться: сверяй с бланком, значения можно поправить.</div>
  <div class="row" style="flex-wrap:wrap">${btn('labf','Все','','pill '+(labFilter?'':'on'))}${LPH.map(p=>btn('labf',p,p,'pill '+(labFilter==p?'on':''))).join('')}</div></div>${trend}
- ${shown.map(e=>`<div class="card" data-lab="${e.id}"><div class="row between"><input type="date" data-labf="${e.id}|d" value="${e.d}" aria-label="Дата"><span>${btn('labdel',ask=='ld'+e.id?'Точно?':'Удалить',e.id,'pill')}</span></div>${e.noDate?'<div class="mut">Дату на снимке не нашёл, поставь верную.</div>':''}
+ ${shown.length?'<h2>История анализов</h2>':''}${shown.map(e=>labOpen!=e.id?btn('labopen',`<b>${dmy(e.d)}</b> · ${$(e.ph)}<br>${e.items.length} показ. · вне нормы: ${e.items.filter(labFlag).length} ▼`,e.id,'card'):btn('labopen','Свернуть '+dmy(e.d)+' ▲',e.id,'on')+`<div class="card" data-lab="${e.id}"><div class="row between"><input type="date" data-labf="${e.id}|d" value="${e.d}" aria-label="Дата"><span>${btn('labdel',ask=='ld'+e.id?'Точно?':'Удалить',e.id,'pill')}</span></div>${e.noDate?'<div class="mut">Дату на снимке не нашёл, поставь верную.</div>':''}
   <input data-labf="${e.id}|lab" value="${$(e.lab||'')}" placeholder="Лаборатория" aria-label="Лаборатория"><div class="row" style="flex-wrap:wrap">${LPH.map(p=>btn('labsetph',p,e.id+'|'+p,'pill '+(e.ph==p?'on':''))).join('')}</div>
   <input data-labf="${e.id}|note" value="${$(e.note||'')}" placeholder="Заметка: что принимал, доза, неделя курса" aria-label="Заметка">
   ${e.items.map((i,x)=>`<div class="row between"><button type="button" data-a="labtr" data-v="${$(i.n)}" class="pill">${$(i.n)}</button><span class="row"><input data-labv="${e.id}|${x}" value="${$(i.v)}" style="width:70px" aria-label="${$(i.n)}"><span class="mut">${$(i.u)} ${i.lo!=null||i.hi!=null?'('+(i.lo??'')+'–'+(i.hi??'')+')':''}</span><b>${labFlag(i)}</b></span></div>`).join('')}</div>`).join('')||'<div class="mut">Пока пусто.</div>'}`}
 function labClick(a,v,was){
- if(a=='labph')labPhase=v;if(a=='labf')labFilter=v;if(a=='labtr')labTrend=labTrend==v?'':v;
+ if(a=='labgo'&&labPending.length&&!labBusy)labScan(labPending);if(a=='labopen')labOpen=labOpen==v?'':v;if(a=='labph')labPhase=v;if(a=='labf')labFilter=v;if(a=='labtr')labTrend=labTrend==v?'':v;
  if(a=='labsetph'){const [id,p]=v.split('|'),e=labs().find(q=>q.id==id);if(e)e.ph=p}
  if(a=='labdel'){if(was=='ld'+v)S.labs=labs().filter(q=>q.id!=v);else ask='ld'+v}
 }
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='labfile'&&t.files.length&&!labBusy){labScan([...t.files]);return}
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='labfile'&&t.files.length&&!labBusy){labPending=[...t.files];labNote='';render();return}
  const f=t.dataset&&(t.dataset.labf||t.dataset.labv);if(!f)return;const [id,k]=f.split('|'),en=labs().find(q=>q.id==id);if(!en)return;
  if(t.dataset.labv)en.items[+k].v=t.value.trim();else{en[k]=t.value;if(k=='d')en.noDate=false}save()});
 function vBodyBase(){
@@ -2189,6 +2213,21 @@ const UI_SH_C={none:'none',soft:'0 4px 16px rgba(10,20,50,.12)',strong:'0 10px 2
 const UI_SH_B={none:'none',soft:'0 2px 6px rgba(10,20,50,.18)',strong:'0 6px 14px rgba(10,20,50,.34)',hard:'0 4px 0 rgba(0,0,0,.38)',glow:'0 4px 14px color-mix(in srgb,var(--acc) 55%,transparent)'};
 const UI_DEF={bri:100,con:100,sat:100,hue:0};
 function hexLum(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return(0.299*r+0.587*g+0.114*b)/255}
+function themeCSS(){
+ let el=document.getElementById('thcss');if(!el){el=document.createElement('style');el.id='thcss';document.head.appendChild(el)}
+ const u=S.ui||{},v={};
+ if(S.th&&S.look){for(const sh of document.styleSheets){try{for(const q of sh.cssRules)if(q.selectorText&&q.selectorText.split(',').some(x=>x.trim()=='.'+S.look||x.trim()==':root .'+S.look))for(const p of q.style)if(p.startsWith('--'))v[p]=q.style.getPropertyValue(p)}catch(e){}}}
+ if(u.acc){v['--acc']=u.acc;v['--on']=hexLum(u.acc)>.62?'#1d1208':'#fff'}
+ for(const k of['bg','card','ink'])if(u[k])v['--'+k]=u[k];
+ const d=Object.entries(v).map(([k,x])=>k+':'+x+'!important').join(';');let c='';
+ if(d){c='html[class] body,html[class] body *{'+d+'}';
+  if(v['--bg'])c+='html[class] body{background:var(--bg)!important;color:var(--ink)!important}';
+  if(v['--card'])c+='html[class] body #root .card,html[class] body #root nav.top-nav{background:var(--card)!important;color:var(--ink)!important}';
+  if(v['--acc'])c+='html[class] body #root button.on,html[class] body #root button.main{background:var(--acc)!important;color:var(--on)!important}html[class] body #root nav.top-nav button.on{background:transparent!important;color:var(--acc)!important}';}
+ if(UI_SH_C[u.csh])c+='html body #root[data-csh] .card{box-shadow:var(--csh)!important}';
+ if(UI_SH_B[u.bsh])c+='html body #root[data-bsh] button{box-shadow:var(--bsh)!important}';
+ if(u.rad=='s'||u.rad=='r')c+='html body #root[data-rad] .card,html body #root[data-rad] button,html body #root[data-rad] input,html body #root[data-rad] select{border-radius:'+(u.rad=='s'?'6px':'24px')+'!important;clip-path:none!important}';
+ el.textContent=c}
 function applyUI(){
  const u=S.ui||{},r=document.getElementById('root');if(!r)return;
  document.documentElement.setAttribute('data-lay','');
@@ -2201,7 +2240,7 @@ function applyUI(){
  attr('data-rad',u.rad==='s'||u.rad==='r'?u.rad:'');
  const b=+u.bri||100,c=+u.con||100,sa=+u.sat||100,h=+u.hue||0,f=[];
  if(b!==100)f.push('brightness('+b+'%)');if(c!==100)f.push('contrast('+c+'%)');if(sa!==100)f.push('saturate('+sa+'%)');if(h)f.push('hue-rotate('+h+'deg)');
- st.filter=f.join(' ');
+ document.documentElement.style.filter=f.join(' ');themeCSS();
  const app=document.getElementById('app');if(app)app.style.zoom=u.size&&u.size!=='100'?(+u.size/100):'';
 }
 function setUI(k,v){S.ui=S.ui||{};S.ui[k]=v;applyUI();save();const el=document.getElementById('uiv_'+k);if(el)el.textContent=v+(k==='hue'?'°':'%')}
@@ -2364,9 +2403,12 @@ function addBox(){if(!panel)return btn('panel','+ Добавить еду','pick
  :panel=='new'?`<input id="fn" placeholder="Название блюда" aria-label="Название блюда"><div class="unit-row">${btn('unit','Еда, г','г',unit=='г'?'on':'')}${btn('unit','Напиток, мл','мл',unit=='мл'?'on':'')}</div><div class="mut">КБЖУ на 100 ${unit}</div>${four()}${btn('savedish','Сохранить в список','','main')}`
  :`<textarea id="paste" rows="2" placeholder="Плов 650 | 30 | 25 | 70" aria-label="КБЖУ порции в любом формате">${$(paste)}</textarea><div id="pinfo">${pasteInfo()||'<span class="mut">Пиши или вставляй как угодно: ккал, белки, жиры, углеводы за всю порцию.</span>'}</div>${btn('addpaste','Засчитать','','main')}${btn('copyq','Скопировать запрос для нейросети')}<div class="mut" id="qtext">${PROMPT}</div>`;
  return tabs+body+`<div role="status">${msg}</div>`+btn('panel','Закрыть','')}
+let exWas=false,exY=0;
 function render(){document.getElementById('root').className=S.look||'sand';applyUI();
   const topNav=`<nav class="top-nav" aria-label="Разделы">${[['food','Еда'],['gym','Трени'],['body','Тело'],['more','Ещё']].map(([k,l])=>btn('tab',l,k,k==tab?'on':'')).join('')}</nav>`;
- document.getElementById('app').innerHTML=topNav+(tab=='food'?trStrip()+head():'')+(ok?'':'<div class="card pink">Браузер не даёт сохранять, записи пропадут.</div>')+{gym:vGym,food:vFood,body:vBody,more:vMore,}[tab]()}
+ const full=tab=='gym'&&gymPage=='group'&&gymSub=='log'&&(S.prog[prog]||[]).includes(open_);if(full&&!exWas)exY=scrollY;
+  document.getElementById('root').classList.toggle('exfull',full);
+  document.getElementById('app').innerHTML=full?vGymLog():topNav+(tab=='food'?trStrip()+head():'')+(ok?'':'<div class="card pink">Браузер не даёт сохранять, записи пропадут.</div>')+{gym:vGym,food:vFood,body:vBody,more:vMore,}[tab]();if(full!==exWas){scrollTo(0,full?0:exY);exWas=full}}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='rem_time'&&t.value){S.rem=remCfg();S.rem.time=t.value;save();scheduleReminders();return}
  if(t.dataset&&t.dataset.ui){setUI(t.dataset.ui,t.value);return}
  if(t.id=='ds2'){dsEx2=t.value;return}
@@ -2421,8 +2463,8 @@ document.addEventListener('change',e=>{if(e.target.id=='anex'){anEx=e.target.val
  if(e.target.dataset.snd){const c=sndCfg(),k=e.target.dataset.snd;c.map[k]=e.target.value;save();playEvent(k);return}
  if(e.target.id=='phase'){S.phase=e.target.value;save();render()}if(e.target.id=='msel'){msel=e.target.value}if(e.target.id=='dishsel'){sel=e.target.value;grams='';unit=(S.dishes[sel]&&S.dishes[sel].u)||'г';render()}if(e.target.dataset.sh||e.target.dataset.xg)render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,was=ask;ask='';msg='';const val=id=>document.getElementById(id).value;
-  sideClick(a,v,was);planClick(a,v);trClick(a,v);xClick(a,v);designClick(a,v);circClick(a,v,was);goalClick(a,v,was);labClick(a,v,was);musClick(a,v);if(a=='design'){skin=({iron:'clean',clean:'baki',baki:'old',old:'iron'})[skin];try{localStorage.setItem('irontoon_design',skin=='iron'?'new':skin)}catch(e){}applySkin()}if(a=='coach')coachClick(v);aiClick(a,v,was);
- if(a=='look'){S.look=v;S.acc='';if(S.ui){delete S.ui.acc;delete S.ui.bg;delete S.ui.card;delete S.ui.ink}}
+  sideClick(a,v,was);planClick(a,v);trClick(a,v);xClick(a,v);designClick(a,v);circClick(a,v,was);goalClick(a,v,was);labClick(a,v,was);musClick(a,v);if(a=='design'){skin=({iron:'clean',clean:'baki',baki:'old',old:'iron'})[skin];S.th=0;save();try{localStorage.setItem('irontoon_design',skin=='iron'?'new':skin)}catch(e){}applySkin()}if(a=='coach')coachClick(v);aiClick(a,v,was);
+ if(a=='look'){S.th=1;S.look=v;S.acc='';if(S.ui){delete S.ui.acc;delete S.ui.bg;delete S.ui.card;delete S.ui.ink}}
  if(a=='ui'){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);S.ui=S.ui||{};if(x==='def')delete S.ui[k];else S.ui[k]=x}
  if(a=='rem_go'){tabDate[tab]=date;tab='body';date=iso(new Date());phaseOpen=false;bodySub=v=='w'?'mass':'meas';scrollTo(0,0)}
  if(a=='rem_snooze'&&v=='m'){measHidden=true}
@@ -2437,7 +2479,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a=='cross_set'){if(crossedSets.has(v))crossedSets.delete(v);else crossedSets.add(v)}
  if(a=='clear_crossed'){crossedSets.clear()}
 
- if(a=='adj10'){const now=Date.now(),d=+v*1000;if(end){if(now>=end){if(d>0){end=now+d;timerAlarmFiredFor=0}}else{end=Math.max(now+1000,end+d)}}else if(pausedLeft){pausedLeft=Math.max(10000,pausedLeft+d)}else{rest=Math.max(10,rest+ +v)}saveClockState()}
+ if(a=='adj10'){const now=Date.now(),d=+v*1000;if(end){if(now>=end){if(d>0){end=now+d;timerAlarmFiredFor=0}}else{end=Math.max(now+1000,end+d)}}else if(pausedLeft){pausedLeft=Math.max(10000,pausedLeft+d)}{}rest=Math.max(10,rest+ +v);S.restDef=rest;save();saveClockState()}
  if(a=='addmode'){addMode=v}
  if(a=='add_ds_pair'){
   const e1=(val('ds1')||'').trim()||(S.prog[prog]&&S.prog[prog][0])||'Упражнение 1';
@@ -2562,7 +2604,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   const pairObj=S.dsPairs&&S.dsPairs[open_];
   if(pairObj&&dsCur){
    const g=S.gym[date]||(S.gym[date]={});
-   const gap=restGap(open_);if(Math.round(dsCur[1])>0)(g[pairObj.a]=g[pairObj.a]||[]).push([dsCur[0],Math.round(dsCur[1]),3,1,0,gap]);
+   const gap=restGap(pairObj.a);if(Math.round(dsCur[1])>0)(g[pairObj.a]=g[pairObj.a]||[]).push([dsCur[0],Math.round(dsCur[1]),3,1,0,gap]);
    if(Math.round(dsCur[3])>0)(g[pairObj.b]=g[pairObj.b]||[]).push([dsCur[2],Math.round(dsCur[3]),3,1,0,gap]);
    if(!dayMeta(date).grp)setDayMeta(date,{grp:prog});
    clockMode='timer';rest=restFor(open_),end=Date.now()+rest*1000;
