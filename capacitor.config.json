@@ -1,0 +1,8 @@
+{
+  "appId": "com.mrazota.hardcore.v2",
+  "appName": "Hardcore Мразота",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
