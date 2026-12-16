@@ -1,9 +1,0 @@
-{
-  "name": "Hardcore Мразота",
-  "short_name": "Hardcore Мразота",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#09090a",
-  "theme_color": "#09090a",
-  "orientation": "portrait"
-}
