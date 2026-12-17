@@ -65,7 +65,7 @@ function vBodyBase(){
 
  // Блок этапа: раскрывается прямо на месте в колонку вниз
  const _g=goals(),normaRow=`<div class="row between" style="flex-wrap:nowrap;gap:8px"><button type="button" data-a="toggle_phase_open" class="${phaseOpen?'on':''}" style="flex:1;text-align:left"><span class="mut">Этап: </span><b>${$(curPhase)}</b> ${phaseOpen?'▲':'▼'}</button>${btn('goals',goalOpen?'Закрыть':'Норма ✎')}</div>`,
-  normaForm=goalOpen?`<div class="mut">Норма на этапе «${$(curPhase)}»</div><div class="grid2"><label class="mut">Ккал в день<input id="gk" inputmode="numeric" value="${_g.k}"></label><label class="mut">Белок, г<input id="gp" inputmode="numeric" value="${_g.p}"></label></div>${btn('savegoal','Сохранить норму: '+curPhase,'','main')}`:`<div class="mut">Норма: ${_g.k} ккал · белок ${_g.p} г</div>`;
+  normaForm=goalOpen?`<div class="mut">Норма на этапе «${$(curPhase)}»</div><div class="grid2"><label class="mut">Ккал в день<input id="gk" inputmode="numeric" value="${_g.k}"></label><label class="mut">Белок, г<input id="gp" inputmode="numeric" value="${_g.p}"></label></div>${btn('savegoal','Сохранить норму: '+curPhase,'','main')}`:'';
  const phaseCard=`<div class="card">${normaRow}${phaseOpen?`<div style="display:grid;gap:8px">${PHASES.map(p=>`<button type="button" class="plan-row ${curPhase===p?'green':''}" data-a="phase_pick" data-v="${$(p)}" style="width:100%;border:0;text-align:left"><b>${$(p)}</b><span class="plan-goal">${curPhase===p?'Выбран ✓':'Выбрать'}</span></button>`).join('')}</div>`:''}${normaForm}</div>`;
 
  // Блок 1: Масса тела (свёрнут в строку -> раскрывается вниз)
