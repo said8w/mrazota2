@@ -13,9 +13,12 @@ function addBox(){if(!panel)return btn('panel','+ Добавить еду','pick
  :panel=='new'?`<input id="fn" placeholder="Название блюда" aria-label="Название блюда"><div class="unit-row">${btn('unit','Еда, г','г',unit=='г'?'on':'')}${btn('unit','Напиток, мл','мл',unit=='мл'?'on':'')}</div><div class="mut">КБЖУ на 100 ${unit}</div>${four()}${btn('savedish','Сохранить в список','','main')}`
  :`<textarea id="paste" rows="2" placeholder="Плов 650 | 30 | 25 | 70" aria-label="КБЖУ порции в любом формате">${$(paste)}</textarea><div id="pinfo">${pasteInfo()||'<span class="mut">Пиши или вставляй как угодно: ккал, белки, жиры, углеводы за всю порцию.</span>'}</div>${btn('addpaste','Засчитать','','main')}${btn('copyq','Скопировать запрос для нейросети')}<div class="mut" id="qtext">${PROMPT}</div>`;
  return tabs+body+`<div role="status">${msg}</div>`+btn('panel','Закрыть','')}
+let exWas=false,exY=0;
 function render(){document.getElementById('root').className=S.look||'sand';applyUI();
   const topNav=`<nav class="top-nav" aria-label="Разделы">${[['food','Еда'],['gym','Трени'],['body','Тело'],['more','Ещё']].map(([k,l])=>btn('tab',l,k,k==tab?'on':'')).join('')}</nav>`;
- document.getElementById('app').innerHTML=topNav+(tab=='food'?trStrip()+head():'')+(ok?'':'<div class="card pink">Браузер не даёт сохранять, записи пропадут.</div>')+{gym:vGym,food:vFood,body:vBody,more:vMore,}[tab]()}
+ const full=tab=='gym'&&gymPage=='group'&&gymSub=='log'&&(S.prog[prog]||[]).includes(open_);if(full&&!exWas)exY=scrollY;
+  document.getElementById('root').classList.toggle('exfull',full);
+  document.getElementById('app').innerHTML=full?vGymLog():topNav+(tab=='food'?trStrip()+head():'')+(ok?'':'<div class="card pink">Браузер не даёт сохранять, записи пропадут.</div>')+{gym:vGym,food:vFood,body:vBody,more:vMore,}[tab]();if(full!==exWas){scrollTo(0,full?0:exY);exWas=full}}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='rem_time'&&t.value){S.rem=remCfg();S.rem.time=t.value;save();scheduleReminders();return}
  if(t.dataset&&t.dataset.ui){setUI(t.dataset.ui,t.value);return}
  if(t.id=='ds2'){dsEx2=t.value;return}

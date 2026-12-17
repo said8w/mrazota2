@@ -44,8 +44,8 @@ document.addEventListener('change',e=>{if(e.target.id=='anex'){anEx=e.target.val
  if(e.target.dataset.snd){const c=sndCfg(),k=e.target.dataset.snd;c.map[k]=e.target.value;save();playEvent(k);return}
  if(e.target.id=='phase'){S.phase=e.target.value;save();render()}if(e.target.id=='msel'){msel=e.target.value}if(e.target.id=='dishsel'){sel=e.target.value;grams='';unit=(S.dishes[sel]&&S.dishes[sel].u)||'г';render()}if(e.target.dataset.sh||e.target.dataset.xg)render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,was=ask;ask='';msg='';const val=id=>document.getElementById(id).value;
-  sideClick(a,v,was);planClick(a,v);trClick(a,v);xClick(a,v);designClick(a,v);circClick(a,v,was);goalClick(a,v,was);labClick(a,v,was);musClick(a,v);if(a=='design'){skin=({iron:'clean',clean:'baki',baki:'old',old:'iron'})[skin];try{localStorage.setItem('irontoon_design',skin=='iron'?'new':skin)}catch(e){}applySkin()}if(a=='coach')coachClick(v);aiClick(a,v,was);
- if(a=='look'){S.look=v;S.acc='';if(S.ui){delete S.ui.acc;delete S.ui.bg;delete S.ui.card;delete S.ui.ink}}
+  sideClick(a,v,was);planClick(a,v);trClick(a,v);xClick(a,v);designClick(a,v);circClick(a,v,was);goalClick(a,v,was);labClick(a,v,was);musClick(a,v);if(a=='design'){skin=({iron:'clean',clean:'baki',baki:'old',old:'iron'})[skin];S.th=0;save();try{localStorage.setItem('irontoon_design',skin=='iron'?'new':skin)}catch(e){}applySkin()}if(a=='coach')coachClick(v);aiClick(a,v,was);
+ if(a=='look'){S.th=1;S.look=v;S.acc='';if(S.ui){delete S.ui.acc;delete S.ui.bg;delete S.ui.card;delete S.ui.ink}}
  if(a=='ui'){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);S.ui=S.ui||{};if(x==='def')delete S.ui[k];else S.ui[k]=x}
  if(a=='rem_go'){tabDate[tab]=date;tab='body';date=iso(new Date());phaseOpen=false;bodySub=v=='w'?'mass':'meas';scrollTo(0,0)}
  if(a=='rem_snooze'&&v=='m'){measHidden=true}
@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a=='cross_set'){if(crossedSets.has(v))crossedSets.delete(v);else crossedSets.add(v)}
  if(a=='clear_crossed'){crossedSets.clear()}
 
- if(a=='adj10'){const now=Date.now(),d=+v*1000;if(end){if(now>=end){if(d>0){end=now+d;timerAlarmFiredFor=0}}else{end=Math.max(now+1000,end+d)}}else if(pausedLeft){pausedLeft=Math.max(10000,pausedLeft+d)}else{rest=Math.max(10,rest+ +v)}saveClockState()}
+ if(a=='adj10'){const now=Date.now(),d=+v*1000;if(end){if(now>=end){if(d>0){end=now+d;timerAlarmFiredFor=0}}else{end=Math.max(now+1000,end+d)}}else if(pausedLeft){pausedLeft=Math.max(10000,pausedLeft+d)}{}rest=Math.max(10,rest+ +v);S.restDef=rest;save();saveClockState()}
  if(a=='addmode'){addMode=v}
  if(a=='add_ds_pair'){
   const e1=(val('ds1')||'').trim()||(S.prog[prog]&&S.prog[prog][0])||'Упражнение 1';
@@ -185,7 +185,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   const pairObj=S.dsPairs&&S.dsPairs[open_];
   if(pairObj&&dsCur){
    const g=S.gym[date]||(S.gym[date]={});
-   const gap=restGap(open_);if(Math.round(dsCur[1])>0)(g[pairObj.a]=g[pairObj.a]||[]).push([dsCur[0],Math.round(dsCur[1]),3,1,0,gap]);
+   const gap=restGap(pairObj.a);if(Math.round(dsCur[1])>0)(g[pairObj.a]=g[pairObj.a]||[]).push([dsCur[0],Math.round(dsCur[1]),3,1,0,gap]);
    if(Math.round(dsCur[3])>0)(g[pairObj.b]=g[pairObj.b]||[]).push([dsCur[2],Math.round(dsCur[3]),3,1,0,gap]);
    if(!dayMeta(date).grp)setDayMeta(date,{grp:prog});
    clockMode='timer';rest=restFor(open_),end=Date.now()+rest*1000;

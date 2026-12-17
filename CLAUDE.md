@@ -5,7 +5,7 @@
 - Все данные — объект `S`, лежит в localStorage (ключ `irontoon2`), пишется через `save()`.
 - Экран рисует `render()`: `vFood / vGym / vBody / vMore` возвращают HTML-строку.
 - Кнопки: `btn(действие, подпись, значение)` → `data-a` / `data-v`, клики разбирает `js/25-events.js`.
-- Стили и темы (Железо, Чисто, Красный, Старый): `www/css/styles.css`.
+- Стили и темы (Железо, Чисто, Красный, Старый): `www/css/styles.css`, поздние доработки (сетка еды, полный экран упражнения) — `www/css/extra.css`.
 - APK: Capacitor. Всё для Android в `android-files/` и `.github/workflows/apk.yml`.
 
 ## Правила для правок
@@ -13,7 +13,7 @@
 2. Код, который выполняется сразу при загрузке, не должен использовать то, что объявлено в файле с большим номером (из-за этого был чёрный экран).
 3. Новый файл — добавить `<script>` в `www/index.html`.
 4. Старые данные не ломать: новые поля в `S` делать необязательными.
-5. Не менять `appId`, ключ `irontoon2` и `android-files/debug.keystore`.
+5. Не менять `appId`, ключ `irontoon2` и ключ подписи внутри `apk.yml`.
 
 ## Файлы
 | Файл | Что внутри | Размер | Функции |
@@ -37,11 +37,11 @@
 | `js/16-food-extras.js` | Добавки в коктейли | 3 КБ | xBlock, xClick, xPool |
 | `js/17-training-reminder.js` | Напоминание о тренировках на главном экране | 5 КБ | trCfg, trAuto, trStrip, trPanel, trClick, trDone |
 | `js/18-measure-goal.js` | Замеры на фигуре, подсобные «по кругу», цель этапа, карточка дизайна | 14 КБ | measFigure, circCard, circClick, migSide, lastVal, navyBF, pgEst, pgScale, pgRate, pgForm, goalCard, goalClick, circToday, pgNum, pgProg |
-| `js/19-food-view.js` | Сборка экрана «Еда», средние по неделям | 3 КБ | designCard, designClick, vFood, vFoodBase, weekKeyOf, computeWeeklyAverages |
-| `js/20-body.js` | Экран «Тело», анализы | 16 КБ | vBody, labsText, imgB64, labScan, labsCard, labClick, vBodyBase, labNum, labFlag, labDraw |
+| `js/19-food-view.js` | Сборка экрана «Еда», средние по неделям | 4 КБ | designCard, designClick, vFood, vFoodBase, weekKeyOf, computeWeeklyAverages |
+| `js/20-body.js` | Экран «Тело», анализы | 17 КБ | vBody, labsText, imgB64, labScan, labsCard, labClick, vBodyBase, labNum, labFlag, labDraw |
 | `js/21-export.js` | Выгрузка данных на вкладке «Ещё» | 6 КБ | buildMoreExport |
-| `js/22-ui-settings.js` | Настройки внешнего вида (шрифты, цвета, тени) | 7 КБ | hexLum, applyUI, setUI, cssHex, uiCards |
+| `js/22-ui-settings.js` | Настройки внешнего вида (шрифты, цвета, тени) | 9 КБ | hexLum, themeCSS, applyUI, setUI, cssHex, uiCards |
 | `js/23-reminders-more.js` | Уведомления о замерах, экран «Ещё», резервная копия | 9 КБ | measDates, remCfg, remindCards, scheduleReminders, vMore, vMoreBase, lastMeasDate |
-| `js/24-render.js` | Шапка, добавление еды, render(), обработчики ввода | 6 КБ | head, preview, addBox, render, four |
+| `js/24-render.js` | Шапка, добавление еды, render(), обработчики ввода | 7 КБ | head, preview, addBox, render, four |
 | `js/25-events.js` | Главный обработчик нажатий (data-a) и изменений | 19 КБ |  |
 | `js/26-boot.js` | Запуск: первый render() | 1 КБ |  |

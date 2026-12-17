@@ -2,7 +2,8 @@
 S.restDef=S.restDef||rest;
 const restFor=()=>S.restDef||120;
 // фактический отдых: время от прошлой записи этого упражнения (хранится 6-м элементом подхода)
-function restGap(k){const now=Date.now(),l=S.lastSet;S.lastSet={k,d:date,t:now};if(!l||l.k!==k||l.d!==date||date!==iso(new Date()))return 0;const g=Math.round((now-l.t)/1000);return g>=5&&g<=1200?g:0}
+// отдых перед подходом = то, что выставлено в таймере (у первого подхода отдыха нет)
+function restGap(k){return((S.gym[date]||{})[k]||[]).length?rest:0}
 const restTxt=x=>x?' · отдых '+(x<60?x+' с':Math.floor(x/60)+':'+String(x%60).padStart(2,'0')):'';
 let accSel='';
 const side=()=>{if(!S.side)S.side={tpl:[{id:'neck',name:'Шея',items:['Блины на лоб','Блины на затылок','Блины на боковые стороны'],rounds:3},{id:'arm',name:'Предплечья',items:[],rounds:3},{id:'delt',name:'Средние дельты',items:[],rounds:3}],log:{}};return S.side};

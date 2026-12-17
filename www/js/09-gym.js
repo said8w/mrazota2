@@ -5,7 +5,7 @@ function vGymLog(){
  const sum=sessionSummary(date);
  const meta=dayMeta(date);
  const allExChoices=[...new Set(Object.values(S.prog).flat().concat(Object.values(S.gym).flatMap(Object.keys)))];
- return timerCard()+list.map((n,i)=>{if(S.circ&&S.circ[n])return circCard(n);
+ const full=list.includes(open_);const cards=list.map((n,i)=>{if(full&&n!==open_)return'';if(S.circ&&S.circ[n])return circCard(n);
   const pairObj=S.dsPairs&&S.dsPairs[n];
   if(pairObj){
    const eA=pairObj.a, eB=pairObj.b;
@@ -80,7 +80,9 @@ function vGymLog(){
     ${btn('delex',ask=='ex'?'Точно убрать из программы?':'Убрать упражнение из списка',n)}
    </div>
   </div>`;
- }).join('')
+ }).join('');
+  if(full)return timerCard()+cards+btn('open','← Назад к упражнениям','','main');
+  return timerCard()+cards
   +`<div class="card" style="gap:10px">
   <div class="seg">
    ${btn('addmode','Обычное','single',addMode=='single'?'on':'')}

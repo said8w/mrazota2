@@ -3,6 +3,21 @@ const UI_SH_C={none:'none',soft:'0 4px 16px rgba(10,20,50,.12)',strong:'0 10px 2
 const UI_SH_B={none:'none',soft:'0 2px 6px rgba(10,20,50,.18)',strong:'0 6px 14px rgba(10,20,50,.34)',hard:'0 4px 0 rgba(0,0,0,.38)',glow:'0 4px 14px color-mix(in srgb,var(--acc) 55%,transparent)'};
 const UI_DEF={bri:100,con:100,sat:100,hue:0};
 function hexLum(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return(0.299*r+0.587*g+0.114*b)/255}
+function themeCSS(){
+ let el=document.getElementById('thcss');if(!el){el=document.createElement('style');el.id='thcss';document.head.appendChild(el)}
+ const u=S.ui||{},v={};
+ if(S.th&&S.look){for(const sh of document.styleSheets){try{for(const q of sh.cssRules)if(q.selectorText&&q.selectorText.split(',').some(x=>x.trim()=='.'+S.look||x.trim()==':root .'+S.look))for(const p of q.style)if(p.startsWith('--'))v[p]=q.style.getPropertyValue(p)}catch(e){}}}
+ if(u.acc){v['--acc']=u.acc;v['--on']=hexLum(u.acc)>.62?'#1d1208':'#fff'}
+ for(const k of['bg','card','ink'])if(u[k])v['--'+k]=u[k];
+ const d=Object.entries(v).map(([k,x])=>k+':'+x+'!important').join(';');let c='';
+ if(d){c='html[class] body,html[class] body *{'+d+'}';
+  if(v['--bg'])c+='html[class] body{background:var(--bg)!important;color:var(--ink)!important}';
+  if(v['--card'])c+='html[class] body #root .card,html[class] body #root nav.top-nav{background:var(--card)!important;color:var(--ink)!important}';
+  if(v['--acc'])c+='html[class] body #root button.on,html[class] body #root button.main{background:var(--acc)!important;color:var(--on)!important}html[class] body #root nav.top-nav button.on{background:transparent!important;color:var(--acc)!important}';}
+ if(UI_SH_C[u.csh])c+='html body #root[data-csh] .card{box-shadow:var(--csh)!important}';
+ if(UI_SH_B[u.bsh])c+='html body #root[data-bsh] button{box-shadow:var(--bsh)!important}';
+ if(u.rad=='s'||u.rad=='r')c+='html body #root[data-rad] .card,html body #root[data-rad] button,html body #root[data-rad] input,html body #root[data-rad] select{border-radius:'+(u.rad=='s'?'6px':'24px')+'!important;clip-path:none!important}';
+ el.textContent=c}
 function applyUI(){
  const u=S.ui||{},r=document.getElementById('root');if(!r)return;
  document.documentElement.setAttribute('data-lay','');
@@ -15,7 +30,7 @@ function applyUI(){
  attr('data-rad',u.rad==='s'||u.rad==='r'?u.rad:'');
  const b=+u.bri||100,c=+u.con||100,sa=+u.sat||100,h=+u.hue||0,f=[];
  if(b!==100)f.push('brightness('+b+'%)');if(c!==100)f.push('contrast('+c+'%)');if(sa!==100)f.push('saturate('+sa+'%)');if(h)f.push('hue-rotate('+h+'deg)');
- st.filter=f.join(' ');
+ document.documentElement.style.filter=f.join(' ');themeCSS();
  const app=document.getElementById('app');if(app)app.style.zoom=u.size&&u.size!=='100'?(+u.size/100):'';
 }
 function setUI(k,v){S.ui=S.ui||{};S.ui[k]=v;applyUI();save();const el=document.getElementById('uiv_'+k);if(el)el.textContent=v+(k==='hue'?'°':'%')}

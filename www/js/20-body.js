@@ -1,7 +1,7 @@
 function vBody(){return vBodyBase()+aiMini('body')}
 // Анализы: фото -> ИИ достаёт показатели -> записи по датам, лабораториям и периодам
 const LPH=['Натурал','На курсе','ПКТ','Другое'],labs=()=>S.labs||(S.labs=[]);
-let labPhase='Натурал',labFilter='',labTrend='',labNote='',labBusy=false;
+let labPhase='Натурал',labFilter='',labTrend='',labNote='',labBusy=false,labPending=[],labOpen='';
 const labNum=v=>parseFloat(String(v).replace(',','.')),labDate=d=>{d=String(d||'');let m=d.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=d.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
 const labFlag=it=>{const v=labNum(it.v);if(isNaN(v))return'';return it.lo!=null&&v<it.lo?'↓':it.hi!=null&&v>it.hi?'↑':''};
 function labsText(){return'\nАнализы (дата · период · показатели):\n'+labs().slice().sort((a,b)=>a.d<b.d?-1:1).map(e=>`${e.d} · ${e.ph}${e.note?' ('+e.note+')':''} · ${e.lab||''}: `+e.items.map(i=>`${i.n} ${i.v} ${i.u||''}${labFlag(i)}`).join('; ')).join('\n')}
@@ -9,16 +9,16 @@ function imgB64(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(
 const labPrompt='Это фото или скриншот лабораторного анализа. Перепиши показатели точно как напечатано, ничего не угадывай и не исправляй. Ответь только JSON: {"date":"YYYY-MM-DD или null (дата взятия крови)","lab":"название лаборатории или null","items":[{"name":"","value":"","unit":"","ref_low":число или null,"ref_high":число или null}]}. ФИО и личные данные не возвращай. Нечитаемое пропускай.';
 async function labScan(files){
  const id=['gemini','openai','anthropic'].find(k=>aiKeys[k]);if(!id){labNote='Сначала добавь API-ключ: Ещё → ИИ';return}
- labBusy=true;let n=0;
+ labBusy=true;let n=0,failed=[],errs=[];
  for(const f of files){labNote=`Читаю ${++n} из ${files.length}…`;labDraw();
   try{const t=await aiCall(id,labPrompt,await imgB64(f,2000)),j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),d=labDate(j.date)||iso(new Date()),lab=(j.lab||'').trim();
    const items=(j.items||[]).filter(x=>x&&x.name&&x.value!=null).map(x=>({n:String(x.name).trim(),v:String(x.value).trim(),u:x.unit||'',lo:x.ref_low==null?null:+x.ref_low,hi:x.ref_high==null?null:+x.ref_high}));
    if(!items.length)throw Error('показатели не найдены');
    let e=labs().find(q=>q.d==d&&(q.lab||'').toLowerCase()==lab.toLowerCase()&&q.ph==labPhase);
    if(!e){e={id:'l'+Date.now()+n,d,lab,ph:labPhase,note:'',items:[],noDate:!labDate(j.date)};labs().push(e)}
-   items.forEach(x=>{if(!e.items.some(q=>q.n.toLowerCase()==x.n.toLowerCase()))e.items.push(x)});save();labNote=''}
-  catch(err){labNote='Не получилось ('+f.name+'): '+err.message}}
- labBusy=false;labDraw()}
+   items.forEach(x=>{if(!e.items.some(q=>q.n.toLowerCase()==x.n.toLowerCase()))e.items.push(x)});save();labOpen=e.id;labFilter=''}
+  catch(err){const m=err.message;failed.push(f);errs.push(/quota/i.test(m)?'Кончился дневной лимит бесплатного Gemini. Повтори завтра или добавь другой ключ.':/high demand|overload/i.test(m)?'Нейросеть перегружена. Жми ещё раз через пару минут.':'Не получилось: '+m)}}
+ labBusy=false;labPending=failed;labNote=errs.length?errs[0]:'Готово ✓ результат ниже, в истории';labDraw()}
 const labDraw=()=>{const a=document.activeElement;if(tab=='body'&&bodySub=='labs'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()};
 function labsCard(){
  const all=labs(),shown=all.filter(e=>!labFilter||e.ph==labFilter).sort((a,b)=>a.d<b.d?1:-1);
@@ -26,19 +26,19 @@ function labsCard(){
  const trend=labTrend?`<div class="card"><b>${$(labTrend)}</b>${all.flatMap(e=>e.items.filter(i=>i.n.toLowerCase()==labTrend.toLowerCase()).map(i=>({e,i}))).sort((a,b)=>a.e.d<b.e.d?-1:1).map(({e,i})=>`<div class="row between"><span>${dmy(e.d)} · ${$(e.ph)}</span><b>${$(i.v)} ${$(i.u)} ${labFlag(i)}</b></div>`).join('')}${btn('labtr','Закрыть','')}</div>`:'';
  return`<div class="card"><button type="button" data-a="bodysub" data-v="labs" class="on"><div class="row between"><h2>Анализы</h2><span>Свернуть ▲</span></div></button>
  <span class="mut">Период для новых фото:</span><div class="row" style="flex-wrap:wrap">${LPH.map(p=>btn('labph',p,p,'pill '+(p==labPhase?'on':''))).join('')}</div>
- <label class="mut">${labBusy?'Идёт чтение…':'Добавить фото или скриншоты анализов'}<input type="file" id="labfile" accept="image/*" multiple ${labBusy?'disabled':''}></label>
+ <label class="mut">${labBusy?'Идёт чтение…':'Добавить фото или скриншоты анализов'}<input type="file" id="labfile" accept="image/*" multiple ${labBusy?'disabled':''}></label>${labPending.length&&!labBusy?btn('labgo','Отсканировать ('+labPending.length+' фото)','','main'):''}
  ${labNote?`<div role="status">${$(labNote)}</div>`:''}<div class="mut">Снимки уходят выбранной нейросети. ИИ мог ошибиться: сверяй с бланком, значения можно поправить.</div>
  <div class="row" style="flex-wrap:wrap">${btn('labf','Все','','pill '+(labFilter?'':'on'))}${LPH.map(p=>btn('labf',p,p,'pill '+(labFilter==p?'on':''))).join('')}</div></div>${trend}
- ${shown.map(e=>`<div class="card" data-lab="${e.id}"><div class="row between"><input type="date" data-labf="${e.id}|d" value="${e.d}" aria-label="Дата"><span>${btn('labdel',ask=='ld'+e.id?'Точно?':'Удалить',e.id,'pill')}</span></div>${e.noDate?'<div class="mut">Дату на снимке не нашёл, поставь верную.</div>':''}
+ ${shown.length?'<h2>История анализов</h2>':''}${shown.map(e=>labOpen!=e.id?btn('labopen',`<b>${dmy(e.d)}</b> · ${$(e.ph)}<br>${e.items.length} показ. · вне нормы: ${e.items.filter(labFlag).length} ▼`,e.id,'card'):btn('labopen','Свернуть '+dmy(e.d)+' ▲',e.id,'on')+`<div class="card" data-lab="${e.id}"><div class="row between"><input type="date" data-labf="${e.id}|d" value="${e.d}" aria-label="Дата"><span>${btn('labdel',ask=='ld'+e.id?'Точно?':'Удалить',e.id,'pill')}</span></div>${e.noDate?'<div class="mut">Дату на снимке не нашёл, поставь верную.</div>':''}
   <input data-labf="${e.id}|lab" value="${$(e.lab||'')}" placeholder="Лаборатория" aria-label="Лаборатория"><div class="row" style="flex-wrap:wrap">${LPH.map(p=>btn('labsetph',p,e.id+'|'+p,'pill '+(e.ph==p?'on':''))).join('')}</div>
   <input data-labf="${e.id}|note" value="${$(e.note||'')}" placeholder="Заметка: что принимал, доза, неделя курса" aria-label="Заметка">
   ${e.items.map((i,x)=>`<div class="row between"><button type="button" data-a="labtr" data-v="${$(i.n)}" class="pill">${$(i.n)}</button><span class="row"><input data-labv="${e.id}|${x}" value="${$(i.v)}" style="width:70px" aria-label="${$(i.n)}"><span class="mut">${$(i.u)} ${i.lo!=null||i.hi!=null?'('+(i.lo??'')+'–'+(i.hi??'')+')':''}</span><b>${labFlag(i)}</b></span></div>`).join('')}</div>`).join('')||'<div class="mut">Пока пусто.</div>'}`}
 function labClick(a,v,was){
- if(a=='labph')labPhase=v;if(a=='labf')labFilter=v;if(a=='labtr')labTrend=labTrend==v?'':v;
+ if(a=='labgo'&&labPending.length&&!labBusy)labScan(labPending);if(a=='labopen')labOpen=labOpen==v?'':v;if(a=='labph')labPhase=v;if(a=='labf')labFilter=v;if(a=='labtr')labTrend=labTrend==v?'':v;
  if(a=='labsetph'){const [id,p]=v.split('|'),e=labs().find(q=>q.id==id);if(e)e.ph=p}
  if(a=='labdel'){if(was=='ld'+v)S.labs=labs().filter(q=>q.id!=v);else ask='ld'+v}
 }
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='labfile'&&t.files.length&&!labBusy){labScan([...t.files]);return}
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='labfile'&&t.files.length&&!labBusy){labPending=[...t.files];labNote='';render();return}
  const f=t.dataset&&(t.dataset.labf||t.dataset.labv);if(!f)return;const [id,k]=f.split('|'),en=labs().find(q=>q.id==id);if(!en)return;
  if(t.dataset.labv)en.items[+k].v=t.value.trim();else{en[k]=t.value;if(k=='d')en.noDate=false}save()});
 function vBodyBase(){
