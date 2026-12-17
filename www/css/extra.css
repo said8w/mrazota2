@@ -17,3 +17,20 @@ html.baki main,html.carbon main,html.clean main{padding-bottom:4px!important}
 .fx{font:700 22px/1 sans-serif;color:#ef476f}.fsum{color:var(--acc)}
 #root.exfull nav.top-nav{display:none!important}
 #root.exfull .card>button[data-a=open] span:last-child{display:none}
+
+/* ===== Железо и Красный: читаемость и нижний отступ ===== */
+/* отступ снизу в «Железе»: меню там сверху */
+html.neo:not(.baki):not(.clean):not(.carbon) body{padding-bottom:8px!important}
+html.neo:not(.baki):not(.clean):not(.carbon) main{padding-bottom:0!important}
+/* карточки светлее, рамки и серый текст заметнее (свой цвет из настроек главнее) */
+html[class]:where(.neo:not(.clean)),html[class]:where(.neo:not(.clean)) *{--card:#24282b!important;--field:#30363a!important;--edge:#525a60!important;--mut:#c3cacf!important}
+/* без свечения, пока ты сам не выбрал тени в «Тени и формы» */
+html.neo:not(.clean) body #root:not([data-csh]) .card{box-shadow:none!important}
+html.neo:not(.clean) body #root:not([data-bsh]) button{box-shadow:none!important}
+html.neo:not(.clean) body #root .card{background:var(--card)!important;border:1px solid var(--edge)!important}
+/* полоска тренировок */
+html.neo:not(.clean) body #root .trstrip .trl{font-size:16px}
+html.neo:not(.clean) body #root .trdots{color:var(--mut)}
+html.neo:not(.clean) body #root .trdots i{border-color:#7d878e!important}
+/* чтобы кнопка микрофона не закрывала стрелку даты */
+html.neo:not(.clean) body #root .card:has([data-a="day"]){padding-right:58px!important}
