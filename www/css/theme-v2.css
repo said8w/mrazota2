@@ -1,0 +1,67 @@
+/* ===== v2 «Бачи»: фон-текстура, лица в статах, текстуры карточек, шапка с глазами =====
+   Грузится ПОСЛЕДНИМ. Картинки лежат в theme-v2-img.css. Только вид. ===== */
+
+/* --- фон: без Юджиро, чёрная текстура с царапинами --- */
+html.baki body{background:#07070a!important}
+html.baki body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--v-bg) center/cover no-repeat}
+html.baki body #root{position:relative;z-index:1}
+
+/* --- карточки: тёмная текстура + красные царапины --- */
+html.baki body #root#root .card:not(.trstrip){
+ background:linear-gradient(105deg,rgba(8,8,10,.9) 38%,rgba(8,8,10,.62)),var(--v-tgrunge) center/cover!important}
+html.baki body #root#root .card:not(.trstrip):nth-of-type(3n+2){
+ background:linear-gradient(105deg,rgba(8,8,10,.9) 38%,rgba(8,8,10,.6)),var(--v-tscratch) center/cover!important}
+html.baki body #root#root .card:not(.trstrip):nth-of-type(3n){
+ background:linear-gradient(105deg,rgba(8,8,10,.92) 40%,rgba(8,8,10,.55)),var(--v-tbrush) center/cover!important}
+/* коктейли: красная краска справа, текст слева читается */
+html.baki body #root#root .card:has([data-a="drink"]){
+ background:linear-gradient(90deg,rgba(8,8,10,.94) 30%,rgba(8,8,10,.45)),var(--v-tpaint) right center/cover!important}
+/* прежние капли/когти поверх убираем, фон теперь сам текстура */
+html.baki body #root#root .card:not(.trstrip)::after{display:none!important}
+
+/* --- три карточки статов: лицо Хана полупрозрачное --- */
+html.baki body #root#root .stats .stt{min-height:124px;background:linear-gradient(160deg,rgba(14,14,17,.93),rgba(10,10,12,.96))!important}
+html.baki body #root#root .stats .stt::before{content:'';position:absolute;z-index:-1;inset:0;width:auto;
+ background:var(--sf) right -4px bottom -6px/auto 112% no-repeat;opacity:.55;pointer-events:none;
+ -webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 62%);mask-image:linear-gradient(90deg,transparent 8%,#000 62%)}
+html.baki body #root#root .stats .stt:nth-last-child(3)::before{--sf:var(--v-f1);background-image:var(--v-f1)}
+html.baki body #root#root .stats .stt:nth-last-child(2)::before{--sf:var(--v-f3);background-image:var(--v-f3)}
+html.baki body #root#root .stats .stt:nth-last-child(1)::before{--sf:var(--v-f4);background-image:var(--v-f4)}
+/* у 2 карточек (без веса) — лица для калорий и белка */
+html.baki body #root#root .stats:has(>.stt:first-child:nth-last-child(2)) .stt:first-child::before{background-image:var(--v-f3)}
+html.baki body #root#root .stats .stt>*{text-shadow:0 1px 4px #000,0 0 6px #000}
+
+/* --- шапка «Сегодня»: рамка, глаза, брызги --- */
+html.baki body #root#root .card.trstrip{
+ position:relative;overflow:visible;border-radius:6px!important;padding:12px 12px 10px!important;gap:6px!important;
+ background:linear-gradient(180deg,rgba(6,6,8,.55),rgba(6,6,8,.8)),var(--v-banner) center 30%/cover no-repeat,#08080a!important;
+ border:0!important;color:#f4f4f6!important}
+html.baki body #root#root .card.trstrip::before{content:'';position:absolute;inset:-4px;pointer-events:none;border:9px solid transparent;border-image:var(--i-fr0) 22 stretch;z-index:2}
+html.baki body #root#root .card.trstrip::after{display:none!important}
+
+/* заголовок и счётчик кистью */
+html.baki #root#root .trstrip .trl,html.baki #root#root .trstrip .trl *{
+ font-family:'HardcoreBrush','Oswald',sans-serif!important;font-weight:400!important;text-transform:uppercase;
+ font-size:23px!important;line-height:1.05;letter-spacing:.4px;color:#fff!important;text-shadow:2px 2px 0 #000,0 0 8px rgba(0,0,0,.9)}
+html.baki #root#root .trstrip .trc{font-family:'HardcoreBrush','Oswald',sans-serif!important;font-size:30px!important;
+ color:#ff2d3f!important;text-shadow:2px 2px 0 #000,0 0 10px rgba(225,29,46,.7)}
+
+/* дни: цифра даты + глаза вместо кружков */
+html.baki #root#root .trstrip .trdots{gap:2px!important;margin-top:2px}
+html.baki #root#root .trstrip .trd{background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:2px 0 0!important;gap:0!important;position:relative;transform:none!important;outline:0!important;align-content:start;justify-items:center}
+html.baki #root#root .trstrip .trd em{display:none!important}
+html.baki #root#root .trstrip .trd .trdate{order:-1;display:block;font:700 14px/1 'Oswald',sans-serif;color:#b9b9c0;
+ text-shadow:0 1px 3px #000;font-style:normal;margin-bottom:1px}
+html.baki #root#root .trstrip .trd i{display:block;width:100%!important;max-width:54px;height:30px!important;border:0!important;border-radius:0!important;
+ font-size:0!important;color:transparent!important;box-shadow:none!important;
+ background:var(--v-eyeoff) center/contain no-repeat!important}
+/* выполнено — открытые красные глаза */
+html.baki #root#root .trstrip .trd.on i{background:var(--v-eyeon) center/contain no-repeat!important;filter:drop-shadow(0 0 5px rgba(225,29,46,.8))}
+html.baki #root#root .trstrip .trd.on .trdate{color:#fff}
+/* сегодня — горящий красный глаз и брызги */
+html.baki #root#root .trstrip .trd.now .trdate{color:#fff}
+html.baki #root#root .trstrip .trd.now i{max-width:64px;height:36px!important;margin:-2px 0 -4px;
+ background:var(--v-redeye) center/contain no-repeat!important;filter:drop-shadow(0 0 6px rgba(255,30,45,.9))}
+html.baki #root#root .trstrip .trd.now::after{content:'';position:absolute;right:-6px;bottom:-8px;width:40px;height:30px;
+ background:var(--v-splat) center/contain no-repeat;opacity:.85;pointer-events:none}
