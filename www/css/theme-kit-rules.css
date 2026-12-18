@@ -1,0 +1,9 @@
+/* Рамки с пятнами, огонь на коктейлях, кистевые заголовки */
+html.baki #app:has(.trstrip)::before{display:none}
+html.baki body #root#root .card{border-color:transparent!important;border-radius:6px!important;overflow:visible}
+html.baki body #root#root .card:not(.trstrip)::before{content:'';position:absolute;inset:-4px;pointer-events:none;border:9px solid transparent;border-image:var(--i-fr0) 22 stretch;z-index:2}
+html.baki body #root#root .card:nth-of-type(3n+2)::before{border-image-source:var(--i-fr1)}
+html.baki body #root#root .card:nth-of-type(3n)::before{border-image-source:var(--i-fr2)}
+html.baki body #root#root .card:has([data-a="drink"]){background:linear-gradient(90deg,#111114 35%,rgba(17,17,20,.55)),var(--i-fire) right bottom/62% auto no-repeat,#111114!important}
+html.baki body #root#root h2:not(.xt){font-family:'HardcoreBrush','Oswald',sans-serif!important;font-weight:400!important;text-transform:uppercase;font-size:29px!important;line-height:1.1;letter-spacing:.5px;color:#f3f3f5;padding-bottom:10px;text-shadow:2px 2px 0 rgba(0,0,0,.85)}
+html.baki body #root#root h2:not(.xt)::after{left:-2px;bottom:-2px;width:calc(100% + 40px);min-width:120px;height:13px;background:var(--i-slash) left center/100% 100% no-repeat;transform:none}
