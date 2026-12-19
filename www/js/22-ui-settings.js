@@ -31,7 +31,7 @@ function applyUI(){
  const b=+u.bri||100,c=+u.con||100,sa=+u.sat||100,h=+u.hue||0,f=[];
  if(b!==100)f.push('brightness('+b+'%)');if(c!==100)f.push('contrast('+c+'%)');if(sa!==100)f.push('saturate('+sa+'%)');if(h)f.push('hue-rotate('+h+'deg)');
  document.documentElement.style.filter=f.join(' ');themeCSS();
- const app=document.getElementById('app');if(app){const z=u.size&&u.size!=='100'?(+u.size/100):'';app.style.zoom=z;app.style.boxSizing=z?'border-box':'';app.style.marginLeft=app.style.marginRight=z?'0':'';app.style.maxWidth=z?'none':'';app.style.width=z?'min('+(100/z)+'%,'+(468/z)+'px)':''}
+ const app=document.getElementById('app');if(app){const z=u.size&&u.size!=='100'?(+u.size/100):'';app.style.zoom=z;document.documentElement.style.setProperty('--z',z||1);app.style.boxSizing=z?'border-box':'';app.style.marginLeft=app.style.marginRight=z?'0':'';app.style.maxWidth=z?'none':'';app.style.width=z?'min(100%,'+(468/z)+'px)':''}
 }
 function setUI(k,v){S.ui=S.ui||{};S.ui[k]=v;applyUI();save();const el=document.getElementById('uiv_'+k);if(el)el.textContent=v+(k==='hue'?'°':'%')}
 function cssHex(prop,kind){
