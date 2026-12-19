@@ -16,4 +16,6 @@ html.baki body #root#root nav.top-nav button:nth-child(3){left:64.3%;width:15.3%
 html.baki body #root#root nav.top-nav button:nth-child(4){left:81%;width:17%}
 html.baki body #root#root nav.top-nav button::before,html.baki body #root#root nav.top-nav button::after{display:none!important;content:none!important}
 html.baki body #root#root nav.top-nav button.on,html.baki body #root#root nav.top-nav button{box-shadow:none!important;border:0!important;background:none!important}
-html.baki,html.baki body{overflow-x:hidden!important;max-width:100%!important}
+html.baki body{overflow-x:clip!important}
+html.baki body #root#root nav.top-nav{transition:transform .28s ease!important}
+html.baki.nvh body #root#root nav.top-nav{transform:translate(-50%,110%)!important;pointer-events:none!important}
