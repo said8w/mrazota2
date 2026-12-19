@@ -48,7 +48,7 @@ function uiCards(){
   <div class="ui-sub">Шрифт</div>
   <div class="compact-grid3">${[['def','Nunito'],['sys','Системный'],['serif','С засечками'],['mono','Моно'],['narrow','Узкий'],['round','Мягкий']].map(([v,l])=>{const key=v==='def'?'nunito':v;return ob('font',v,l,u.font&&u.font!=='nunito'?u.font:'def','font-family:'+UI_FONTS[key])}).join('')}</div>
   <div class="ui-sub">Размер интерфейса</div>
-  <div class="compact-grid4">${[['90','90%'],['100','100%'],['110','110%'],['120','120%']].map(([v,l])=>ob('size',v,l,u.size||'100')).join('')}</div>
+  <div class="compact-grid5">${[['80','80%'],['90','90%'],['100','100%'],['110','110%'],['120','120%']].map(([v,l])=>ob('size',v,l,u.size||'100')).join('')}</div>
  </div>
  <div class="card acc ${moreOpen==='light'?'open':''}">
   <button type="button" data-a="moreopen" data-v="light" class="acc-head ${moreOpen==='light'?'on':''}"><div class="row between"><h2>Свет и цвета</h2><span>${moreOpen==='light'?'Свернуть ▲':'▼'}</span></div>${moreOpen==='light'?'':`<div class="mut">для любой темы</div>`}</button>
