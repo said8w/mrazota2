@@ -12,7 +12,7 @@ function trStrip(){
  const c=trCfg(),n=c.cyc.length,t=iso(new Date()),W=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],ds=[];
  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ds.push([iso(d),W[d.getDay()]])}
  const cnt=ds.filter(x=>trDone(x[0])).length,dn=trDone(t),nx=c.cyc[(c.pos+1)%n]||'—',cu=c.cyc[c.log[t]!==undefined?c.log[t]:c.pos]||'';
- const line=dn?`✓ Сегодня: <b>${$(cu)}</b><span class="mut"> · дальше: ${$(nx)}</span>`:`🏋 Сегодня: <b>${$(nx)}</b>`;
+ const line=dn?`✓ Сегодня: <b>${$(cu)}</b><span class="mut"> · дальше: ${$(nx)}</span>`:`Сегодня: <b>${$(nx)}</b>`;
  return`<div class="card trstrip"><div class="row between" style="flex-wrap:nowrap"><div class="trl">${line}</div><div class="row" style="flex:none;gap:6px;flex-wrap:nowrap"><b class="trc">${cnt}/7</b>${btn('tr_open',trOpen?'▲':'⚙','','pill')}</div></div><div class="trdots" role="img" aria-label="Тренировок за 7 дней: ${cnt}">${ds.map(([d,w])=>{const on=trDone(d);return`<span class="trd${on?' on':''}${d==t?' now':''}"><i>${on?'✓':''}</i><em>${w}</em><u>${+d.slice(-2)}</u></span>`}).join('')}</div>${trOpen?trPanel(c,n,t):''}</div>`}
 function trPanel(c,n,t){
  return`<div class="trset"><div class="mut">Круг тренировок: идёт по порядку и начинается заново. Отметка за день ставится сама, когда сбрасываешь секундомер после тренировки.</div>${c.cyc.map((x,j)=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><span class="mut" style="width:18px">${j+1}</span><input data-tr="${j}" value="${$(x)}" aria-label="День ${j+1}" style="text-align:left">${j?btn('tr_up','↑',j):''}${btn('tr_del','✕',j)}</div>`).join('')}

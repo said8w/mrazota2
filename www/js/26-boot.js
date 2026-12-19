@@ -10,3 +10,6 @@ setTimeout(()=>{if(remCfg().notif)scheduleReminders()},1500);
 
 // случайный взгляд в шапке тренировок: при входе и при возврате в приложение
 (function hbRand(){const set=()=>{try{const n=Math.floor(Math.random()*12);document.documentElement.style.setProperty('--hband','var(--hb'+n+')')}catch(e){}};set();document.addEventListener('visibilitychange',()=>{if(!document.hidden)set()});window.addEventListener('pageshow',set);})();
+
+// случайные лица на плитках и случайный фон страницы
+(function hbRand2(){const set=()=>{try{const st=document.documentElement.style;const ids=[...Array(16).keys()].sort(()=>Math.random()-.5);['a','b','c'].forEach((k,i)=>st.setProperty('--hf'+k,'var(--hf'+ids[i]+')'));st.setProperty('--hbg','var(--hg'+Math.floor(Math.random()*8)+')')}catch(e){}};set();document.addEventListener('visibilitychange',()=>{if(!document.hidden)set()});window.addEventListener('pageshow',set);})();
