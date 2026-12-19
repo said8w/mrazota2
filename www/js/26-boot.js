@@ -7,3 +7,6 @@ document.addEventListener('visibilitychange',()=>{
 render();
 loadSoundsFromDb();
 setTimeout(()=>{if(remCfg().notif)scheduleReminders()},1500);
+
+// случайный взгляд в шапке тренировок: при входе и при возврате в приложение
+(function hbRand(){const set=()=>{try{const n=Math.floor(Math.random()*12);document.documentElement.style.setProperty('--hband','var(--hb'+n+')')}catch(e){}};set();document.addEventListener('visibilitychange',()=>{if(!document.hidden)set()});window.addEventListener('pageshow',set);})();

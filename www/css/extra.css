@@ -48,3 +48,5 @@ html body #root#root .trstrip .row button.pill{background:var(--card)!important;
 #root#root .trstrip .trd.on i{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on)!important}
 #root#root .trstrip .trd.now{outline:3px solid var(--on);outline-offset:-1px;transform:translateY(-2px)}
 #root#root .trstrip .trset{background:var(--card);color:var(--ink);border:0;border-radius:12px;padding:10px}
+
+.trd u{display:none}
