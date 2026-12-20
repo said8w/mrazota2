@@ -46,3 +46,28 @@ html.baki body #root#root .row>button[data-a="curd"]:not(.zz):not(.zz):not(.zz),
 
 html.baki body #root#root button[data-a="drink"].on{filter:drop-shadow(0 0 6px rgba(255,35,55,.85)) brightness(1.12)}
 html.baki body #root#root button[data-a="met"]:not(.on):not(.zz),html.baki body #root#root button[data-a="gymsub"]:not(.on):not(.zz),html.baki body #root#root button[data-a="bodysub"]:not(.on):not(.zz),html.baki body #root#root button[data-a="span_toggle"]:not(.on):not(.zz){border-image-source:var(--bc)!important;border-image-slice:26 30 26 30 fill!important;border-image-width:10px 12px 10px 12px!important;border-width:10px 12px 10px 12px!important;border-style:solid!important;border-color:transparent!important;background:none!important;background-color:transparent!important;border-radius:0!important;box-shadow:none!important;color:#E9E2E4!important;padding:2px 3px!important;font:italic 700 12px/1.1 Oswald,"Arial Narrow",sans-serif!important;text-transform:uppercase;white-space:nowrap;margin:4px 2px!important}
+
+/* ===== Старый / Железо / Чисто: компактная напоминалка + без лишнего отступа снизу (не затрагивает «Красный») ===== */
+html:not(.baki) body #root#root .card.trstrip{padding:6px 10px 7px!important;gap:4px!important;border-radius:14px!important}
+html:not(.baki) body #root#root .trstrip .trl{font-size:14px!important;line-height:1.15!important}
+html:not(.baki) body #root#root .trstrip .trc{font-size:15px!important}
+html:not(.baki) body #root#root .trstrip .row button.pill{min-height:26px!important;height:26px!important;padding:0 9px!important;font-size:13px!important;border-radius:9px!important}
+html:not(.baki) body #root#root .trstrip .trdots{gap:3px!important}
+html:not(.baki) body #root#root .trstrip .trd{padding:3px 0 2px!important;gap:1px!important;border-radius:9px!important;transform:none!important}
+html:not(.baki) body #root#root .trstrip .trd em{font-size:10px!important;line-height:1.1!important}
+html:not(.baki) body #root#root .trstrip .trd i{width:15px!important;height:15px!important;border-width:2px!important;font-size:9px!important}
+html:not(.baki) body #root#root .trstrip .trd.now{outline-width:2px!important;transform:none!important}
+html:not(.baki):not(.carbon):not(.clean) body{padding-bottom:0!important}
+html:not(.baki):not(.carbon):not(.clean) main{padding-bottom:6px!important}
+
+/* ===== напоминалка без цветной заливки (Старый / Железо / Чисто) ===== */
+html:not(.baki) body #root#root .card.trstrip{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;box-shadow:none!important}
+html:not(.baki) body #root#root .trstrip .trl,html:not(.baki) body #root#root .trstrip .trl *{color:var(--ink)!important}
+html:not(.baki) body #root#root .trstrip .trc{color:var(--acc)!important}
+html:not(.baki) body #root#root .trstrip .row button.pill{background:var(--field,var(--bg))!important;color:var(--ink)!important;border:1px solid var(--edge)!important}
+html:not(.baki) body #root#root .trstrip .trd{background:var(--field,var(--bg))!important;border:1px solid var(--edge)!important}
+html:not(.baki) body #root#root .trstrip .trd em{color:var(--mut)!important}
+html:not(.baki) body #root#root .trstrip .trd i{border-color:var(--mut)!important}
+html:not(.baki) body #root#root .trstrip .trd.on i{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on)!important}
+html:not(.baki) body #root#root .trstrip .trd.now{outline:2px solid var(--acc)!important;outline-offset:-1px!important;border-color:var(--acc)!important}
+html:not(.baki) body #root#root .trstrip .trd.now em{color:var(--ink)!important}
